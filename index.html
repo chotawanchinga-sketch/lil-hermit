@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFE3D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lil Hermit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Lil Hermit's Shell Diary</title>
+<style>
+:root{
+  --sand:#FFF6EC; --sand2:#FFEBD8; --card:#FFFFFF; --ink:#4A3B52; --soft:#8C7A93;
+  --coral:#FF7A8A; --coral2:#FFB3BC; --peach:#FFB38A; --sea:#5BC0D6; --sea2:#BFEAF3;
+  --mint:#6FD3A6; --mint2:#C9F2DE; --lav:#A98BEA; --lav2:#E4D9FB; --sun:#FFCB5C; --sun2:#FFF0C7;
+  --shadow:0 6px 0 rgba(74,59,82,.08), 0 10px 24px rgba(74,59,82,.08);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:var(--sand) radial-gradient(circle at 10% 0%,#FFE3D6 0,transparent 40%) no-repeat;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+header.top h1{font-size:22px;margin:0;font-weight:900;letter-spacing:-.3px}
+header.top .sub{font-size:13px;color:var(--soft);font-weight:700}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:20px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;position:relative}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card h2 .right{margin-left:auto;font-size:13px;color:var(--soft);font-weight:800}
+.muted{color:var(--soft);font-size:13px;font-weight:700}
+.row{display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* hero */
+.hero{display:flex;align-items:flex-end;gap:6px;background:linear-gradient(160deg,#FFE7DD,#E4F6FA);overflow:hidden;padding:14px 14px 6px}
+.hero .mascot{width:150px;flex:none;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.hero .mascot:active{animation:wiggle .5s}
+.bubble{background:#fff;border-radius:18px;padding:10px 13px;font-weight:800;font-size:15px;line-height:1.3;position:relative;margin-bottom:62px;box-shadow:0 3px 0 rgba(74,59,82,.06)}
+.bubble:after{content:"";position:absolute;left:-8px;bottom:14px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--sand);border-radius:999px;padding:7px 12px;font-weight:900;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip.fire{background:#FFE6D9}.chip.star{background:var(--sun2)}.chip.pearl{background:var(--lav2)}
+
+/* physio bubbles */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{border-radius:20px;padding:12px 4px 10px;background:var(--sand);text-align:center;font-weight:900;transition:transform .15s,background .2s;border:3px dashed #EADBCB;position:relative}
+.slot .em{font-size:32px;display:block;filter:grayscale(.85) opacity(.6);transition:filter .2s,transform .2s}
+.slot .lbl{font-size:13px;margin-top:4px;display:block}
+.slot.on{background:var(--mint2);border:3px solid var(--mint)}
+.slot.on .em{filter:none;transform:scale(1.12)}
+.slot.on:after{content:"✓";position:absolute;top:6px;right:9px;background:var(--mint);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;display:grid;place-items:center}
+.slot:active{transform:scale(.93)}
+.fullsend{margin-top:10px;text-align:center;font-weight:900;font-size:14px;color:var(--soft)}
+.fullsend.yes{color:#2E9D6C}
+
+.weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+.wday{text-align:center;font-size:11px;font-weight:900;color:var(--soft)}
+.wday .dots{display:flex;justify-content:center;gap:2px;margin-top:5px}
+.wday .dots i{width:8px;height:8px;border-radius:50%;background:#EFE3D6;display:block}
+.wday .dots i.on{background:var(--mint)}
+.wday.today{color:var(--coral)}
+.wday .dnum{display:block;font-size:15px;color:var(--ink)}
+.wday.today .dnum{background:var(--coral);color:#fff;border-radius:10px;width:28px;margin:2px auto 0}
+
+/* tokens */
+.tokens{display:flex;gap:8px;flex-wrap:wrap}
+.token{font-size:30px;line-height:1;position:relative;transition:transform .2s}
+.token.used{filter:grayscale(1) opacity(.35);transform:rotate(-12deg) scale(.88)}
+.token.over{filter:none}
+.big{font-size:28px;font-weight:900;line-height:1}
+.stat{background:var(--sand);border-radius:18px;padding:12px;text-align:center}
+.stat .big{display:block}
+.stat .muted{display:block;margin-top:4px;font-size:12px}
+
+.btn{background:var(--coral);color:#fff;font-weight:900;border-radius:16px;padding:12px 16px;box-shadow:0 4px 0 #E25A6C;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #E25A6C}
+.btn.sea{background:var(--sea);box-shadow:0 4px 0 #3C9FB5}
+.btn.mint{background:var(--mint);box-shadow:0 4px 0 #46AD80}
+.btn.lav{background:var(--lav);box-shadow:0 4px 0 #8467CC}
+.btn.ghost{background:var(--sand);color:var(--ink);box-shadow:0 4px 0 #EADBCB}
+.btn.block{width:100%}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:12px}
+
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,246,236,.92);backdrop-filter:blur(10px);border-top:1px solid #F1E2D2}
+nav.tabs .in{max-width:520px;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:900;color:var(--soft);padding:6px 0;border-radius:16px}
+nav.tabs button .e{font-size:24px;transition:transform .2s}
+nav.tabs button.on{color:var(--ink);background:#fff;box-shadow:0 3px 0 rgba(74,59,82,.06)}
+nav.tabs button.on .e{transform:translateY(-2px) scale(1.12)}
+
+/* calendar */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calnav b{font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .hd{font-size:11px;font-weight:900;color:var(--soft);text-align:center}
+.cal .d{aspect-ratio:1;border-radius:12px;background:#F6ECE2;display:grid;place-items:center;font-size:13px;font-weight:900;position:relative;color:#B8A6A0}
+.cal .d.c1{background:#D9F5E8;color:var(--ink)}
+.cal .d.c2{background:#A6E7C9;color:var(--ink)}
+.cal .d.c3{background:var(--mint);color:#fff}
+.cal .d.c3:after{content:"⭐";position:absolute;top:-6px;right:-4px;font-size:12px}
+.cal .d.note:before{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--coral)}
+.cal .d.today{outline:3px solid var(--coral);outline-offset:-3px}
+.cal .d.future{opacity:.4}
+.cal .d.blank{background:none}
+.legend{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px;font-size:12px;font-weight:800;color:var(--soft)}
+.legend i{width:16px;height:16px;border-radius:5px;display:inline-block}
+
+.bars{display:flex;flex-direction:column;gap:9px}
+.barrow{display:grid;grid-template-columns:118px 1fr 34px;white-space:nowrap;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.bar{height:16px;border-radius:999px;background:#F4E8DC;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px}
+
+/* meals */
+.day{margin-bottom:12px}
+.day .dh{font-weight:900;font-size:14px;color:var(--soft);margin:0 4px 6px;display:flex;gap:6px;align-items:center}
+.meal{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:11px 12px;margin-bottom:8px;box-shadow:0 3px 0 rgba(74,59,82,.05);width:100%;text-align:left}
+.meal .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
+.meal .tx{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.3}
+.meal .nt{font-size:12px;color:var(--soft);font-weight:700;margin-top:3px}
+.t-Healthy{background:var(--mint2)}.t-Snack{background:var(--sun2)}.t-Cheat{background:#FFDCE1}.t-{background:#EFE7F7}
+.fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:62px;height:62px;border-radius:22px;font-size:30px;background:var(--coral);color:#fff;box-shadow:0 5px 0 #E25A6C,0 10px 24px rgba(226,90,108,.35);display:grid;place-items:center}
+.fab:active{transform:translateY(3px)}
+.favs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.fav{background:#fff;box-shadow:0 2px 0 rgba(74,59,82,.07);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typepick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.typepick button{border-radius:16px;padding:10px 4px;font-weight:900;font-size:13px;background:var(--sand);border:3px solid transparent}
+.typepick button .e{font-size:26px;display:block}
+.typepick button.on{border-color:var(--ink)}
+
+/* photos */
+.ideas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.polaroid{background:#fff;border-radius:6px;padding:8px 8px 12px;box-shadow:0 4px 14px rgba(74,59,82,.14);text-align:left;transform:rotate(var(--rot,-1.5deg));transition:transform .2s}
+.polaroid:active{transform:rotate(0) scale(.97)}
+.polaroid .ph{aspect-ratio:1;border-radius:3px;display:grid;place-items:center;font-size:40px;margin-bottom:8px}
+.polaroid .cap{font-weight:800;font-size:13px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.polaroid .dt{font-size:11px;color:var(--soft);font-weight:800;margin-top:4px}
+.tape{position:absolute;top:-8px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,203,92,.6);transform:rotate(-3deg)}
+.cams{display:flex;gap:10px;font-size:34px}
+.cams span.off{filter:grayscale(1) opacity(.3)}
+
+/* rewards */
+.level{display:flex;gap:12px;align-items:center}
+.level .mascot{width:110px;flex:none}
+.prog{height:18px;border-radius:999px;background:#F4E8DC;overflow:hidden;margin-top:8px}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--lav),var(--coral));border-radius:999px;transition:width .6s}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:var(--sand);border-radius:18px;padding:12px 6px;text-align:center}
+.badge .e{font-size:34px;display:block}
+.badge b{display:block;font-size:12px;margin-top:4px;line-height:1.2}
+.badge small{display:block;font-size:10.5px;color:var(--soft);font-weight:700;margin-top:3px;line-height:1.2}
+.badge.locked .e{filter:grayscale(1) opacity(.3)}
+.badge.locked b{color:var(--soft)}
+.badge.got{background:linear-gradient(160deg,var(--sun2),#FFE3EA)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(74,59,82,.35);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;background:var(--sand);border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+.sheet.show{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#E3D2C2;margin:0 auto 12px}
+.sheet h3{margin:0 0 12px;font-size:20px;font-weight:900}
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:13px;font-weight:900;color:var(--soft);margin:0 0 5px 4px}
+.field input,.field textarea,.field select{width:100%;border:3px solid #F0E0D0;background:#fff;border-radius:16px;padding:11px 13px;font-weight:700;font-size:16px;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--sea)}
+.field textarea{min-height:70px;resize:vertical}
+.btnrow{display:flex;gap:10px;margin-top:8px}
+.btnrow .btn{flex:1}
+
+/* toast + confetti */
+#toasts{position:fixed;top:calc(12px + env(safe-area-inset-top));left:0;right:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;font-size:14px;animation:tin .3s ease-out,tout .3s ease-in 2.2s forwards}
+@keyframes tin{from{transform:translateY(-20px);opacity:0}}
+@keyframes tout{to{transform:translateY(-20px);opacity:0}}
+.conf{position:fixed;top:-40px;z-index:70;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--spin))}}
+.celebrate{text-align:center;padding:10px 0}
+.celebrate .e{font-size:80px;display:block;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.pearlfly{position:fixed;z-index:65;font-weight:900;color:var(--lav);font-size:18px;pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+
+.welcome{text-align:center;padding-top:20px}
+.welcome .mascot{width:200px;animation:bob 3.2s ease-in-out infinite}
+.welcome h1{font-size:28px;margin:6px 0}
+.empty{text-align:center;color:var(--soft);font-weight:800;padding:22px 10px}
+.empty .e{font-size:44px;display:block;margin-bottom:6px}
+.seg{display:flex;background:var(--sand2);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:11px;font-weight:900;font-size:14px;color:var(--soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(74,59,82,.06)}
+.note{background:var(--sun2);border-radius:16px;padding:10px 12px;font-weight:700;font-size:14px;margin-top:10px}
+.lovenote{background:linear-gradient(160deg,#FFE3EA,#FFF0C7);text-align:center;font-weight:800}
+.lovenote .e{font-size:28px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" id="tabs"><div class="in">
+  <button data-tab="home"><span class="e">🏝️</span>Home</button>
+  <button data-tab="physio"><span class="e">💪</span>Physio</button>
+  <button data-tab="food"><span class="e">🍱</span>Food</button>
+  <button data-tab="photo"><span class="e">📸</span>Photos</button>
+  <button data-tab="shells"><span class="e">🐚</span>Shells</button>
+</div></nav>
+<div id="toasts"></div>
+<input type="file" id="filepick" hidden>
+
+<script>
+'use strict';
+/* ---------- a little note from you (shows on Home when filled in) ---------- */
+const LOVE_NOTE = '';          // e.g. 'Proud of you every single day 💕'
+const LOVE_SIGN = '';          // e.g. '— your person'
+
+const KEY = 'lil-hermit-tracker-v1';
+const SLOTS = [
+  {k:'m', name:'Morning',   em:'☀️'},
+  {k:'a', name:'Afternoon', em:'🌤️'},
+  {k:'e', name:'Evening',   em:'🌙'},
+];
+const TYPES = {
+  Healthy:{em:'🥗', color:'var(--mint)',  label:'Healthy'},
+  Snack:  {em:'🍌', color:'var(--sun)',   label:'Snack'},
+  Cheat:  {em:'🍟', color:'var(--coral)', label:'Cheat'},
+  '':     {em:'🍽️', color:'#CDBFDA',      label:'Not sure'},
+};
+const SHELLS = [
+  {name:'Pebble Shell',  c:'#E9C9A8', d:'#C9A27E'},
+  {name:'Peach Shell',   c:'#FFC2A1', d:'#E8946B'},
+  {name:'Coral Shell',   c:'#FF9EAD', d:'#E2697E'},
+  {name:'Lagoon Shell',  c:'#8FD8E6', d:'#4FAFC5'},
+  {name:'Lilac Shell',   c:'#C7B2F5', d:'#9479DB'},
+  {name:'Sunny Shell',   c:'#FFD873', d:'#E3AE2F'},
+  {name:'Seafoam Shell', c:'#93E3BF', d:'#4DB585'},
+  {name:'Moon Shell',    c:'#DCE3F5', d:'#9AA6CC'},
+  {name:'Rainbow Shell', c:'url(#rainbow)', d:'#B07ACF'},
+];
+const PEARLS_PER_LEVEL = 60;
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s,n) => { const d = parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
+const todayISO = () => iso(new Date());
+const weekStart = s => { const d = parseISO(s); d.setDate(d.getDate() - (d.getDay()+6)%7); return iso(d); };
+const fmt = (s, o) => parseISO(s).toLocaleDateString('en-GB', o || {weekday:'short', day:'numeric', month:'short'});
+const daysBetween = (a,b) => Math.round((parseISO(b) - parseISO(a)) / 864e5);
+const serialToISO = n => { const d = new Date(Date.UTC(1899,11,30) + Math.round(n)*864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; };
+const isoToSerial = s => { const [y,m,d] = s.split('-').map(Number); return (Date.UTC(y,m-1,d) - Date.UTC(1899,11,30)) / 864e5; };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+const $ = s => document.querySelector(s);
+
+/* ---------- state ---------- */
+function blank(){
+  return {v:1, started:false, profile:{name:'Lil Hermit', start:todayISO(), goalDate:'', cheatPerWeek:3, postsPerWeek:2},
+          physio:{}, meals:[], photos:[], seenBadges:[], bonusPearls:0};
+}
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch(e){ S = blank(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+let TAB = sessionStorage.getItem('lh-tab') || 'home';
+let calMonth = todayISO().slice(0,7);
+let foodLimit = 10;
+let photoSeg = 'ideas';
+
+/* ---------- derived numbers ---------- */
+const pday = d => S.physio[d] || {m:false,a:false,e:false,note:''};
+const pcount = d => { const p = S.physio[d]; return p ? (+!!p.m) + (+!!p.a) + (+!!p.e) : 0; };
+
+function streak(min){
+  let d = todayISO();
+  if (pcount(d) < min) d = addDays(d,-1);   // today isn't over yet
+  let n = 0;
+  while (pcount(d) >= min){ n++; d = addDays(d,-1); }
+  return n;
+}
+function bestStreak(min){
+  const days = Object.keys(S.physio).sort();
+  if (!days.length) return 0;
+  let best = 0, cur = 0, d = days[0], end = todayISO();
+  while (d <= end){ if (pcount(d) >= min){ cur++; best = Math.max(best,cur); } else cur = 0; d = addDays(d,1); }
+  return best;
+}
+function weekMeals(ws){ const we = addDays(ws,6); return S.meals.filter(m => m.date >= ws && m.date <= we); }
+function weekPosts(ws){ const we = addDays(ws,6); return S.photos.filter(p => p.status==='Posted' && p.posted && p.posted >= ws && p.posted <= we); }
+
+function totals(){
+  let sessions=0, full=0, slot={m:0,a:0,e:0};
+  for (const [d,p] of Object.entries(S.physio)){
+    const c = pcount(d); sessions += c; if (c===3) full++;
+    for (const s of SLOTS) if (p[s.k]) slot[s.k]++;
+  }
+  const t = {Healthy:0, Snack:0, Cheat:0, '':0};
+  for (const m of S.meals) t[m.type||'']++;
+  const posts = S.photos.filter(p => p.status==='Posted').length;
+  const ideas = S.photos.length;
+  // weeks where cheats stayed within the allowance (finished weeks with food logged)
+  const weeks = {};
+  for (const m of S.meals){ const w = weekStart(m.date); (weeks[w] = weeks[w] || {n:0,c:0}).n++; if (m.type==='Cheat') weeks[w].c++; }
+  const thisW = weekStart(todayISO());
+  const goodWeeks = Object.entries(weeks).filter(([w,v]) => w < thisW && v.n >= 5 && v.c <= S.profile.cheatPerWeek).length;
+  const postWeeks = {};
+  for (const p of S.photos) if (p.status==='Posted' && p.posted){ const w = weekStart(p.posted); postWeeks[w] = (postWeeks[w]||0)+1; }
+  const postGoalWeeks = Object.values(postWeeks).filter(n => n >= S.profile.postsPerWeek).length;
+  return {sessions, full, slot, t, posts, ideas, goodWeeks, postGoalWeeks};
+}
+function pearls(T){
+  T = T || totals();
+  return T.sessions + T.full*2 + T.t.Healthy + T.posts*5 + T.ideas + T.goodWeeks*5 + (S.bonusPearls||0);
+}
+function levelInfo(p){
+  const lv = Math.min(SHELLS.length-1, Math.floor(p / PEARLS_PER_LEVEL));
+  const into = p - lv*PEARLS_PER_LEVEL;
+  return {lv, shell:SHELLS[lv], into, pct: lv===SHELLS.length-1 ? 100 : Math.round(into/PEARLS_PER_LEVEL*100), next:SHELLS[lv+1]};
+}
+
+/* ---------- badges ---------- */
+const BADGES = [
+  {id:'splash',   em:'💦', name:'First Splash',     how:'Do your first physio session',       ok:T=>T.sessions>=1},
+  {id:'full',     em:'⭐', name:'Full Send',         how:'All 3 sessions in one day',          ok:T=>T.full>=1},
+  {id:'full5',    em:'🌟', name:'Superstar',         how:'5 full-send days',                   ok:T=>T.full>=5},
+  {id:'streak3',  em:'🔥', name:'Warming Up',        how:'3-day physio streak',                ok:T=>T.best>=3},
+  {id:'streak7',  em:'🌋', name:'On Fire',           how:'7-day physio streak',                ok:T=>T.best>=7},
+  {id:'streak21', em:'🐉', name:'Unstoppable',       how:'21-day physio streak',               ok:T=>T.best>=21},
+  {id:'early',    em:'🐓', name:'Early Bird',        how:'10 morning sessions',                ok:T=>T.slot.m>=10},
+  {id:'owl',      em:'🦉', name:'Night Owl',         how:'10 evening sessions',                ok:T=>T.slot.e>=10},
+  {id:'sess50',   em:'🏋️', name:'Fifty Moves',       how:'50 sessions in total',               ok:T=>T.sessions>=50},
+  {id:'green10',  em:'🥦', name:'Veggie Sprout',     how:'10 healthy meals',                   ok:T=>T.t.Healthy>=10},
+  {id:'green50',  em:'🌿', name:'Garden Hermit',     how:'50 healthy meals',                   ok:T=>T.t.Healthy>=50},
+  {id:'green100', em:'🌳', name:'Healthy Forest',    how:'100 healthy meals',                  ok:T=>T.t.Healthy>=100},
+  {id:'cheatok',  em:'🍪', name:'Cookie Keeper',     how:'A week within your cheat allowance', ok:T=>T.goodWeeks>=1},
+  {id:'cheatok4', em:'🧁', name:'Treat Master',      how:'4 weeks within the allowance',       ok:T=>T.goodWeeks>=4},
+  {id:'idea1',    em:'💡', name:'Lightbulb',         how:'Save a content idea',                ok:T=>T.ideas>=1},
+  {id:'idea10',   em:'🎨', name:'Idea Machine',      how:'10 content ideas',                   ok:T=>T.ideas>=10},
+  {id:'post1',    em:'📷', name:'Shutter Click',     how:'Post your first piece',              ok:T=>T.posts>=1},
+  {id:'postwk',   em:'🎞️', name:'Weekly Star',       how:'Hit the posting goal in a week',     ok:T=>T.postGoalWeeks>=1},
+  {id:'post10',   em:'🖼️', name:'Gallery Hermit',    how:'10 posts live',                      ok:T=>T.posts>=10},
+  {id:'shell2',   em:'🐚', name:'New Shell',         how:'Reach your second shell',            ok:T=>T.pearls>=PEARLS_PER_LEVEL},
+  {id:'shell5',   em:'👑', name:'Shell Royalty',     how:'Reach the Lilac Shell',              ok:T=>T.pearls>=PEARLS_PER_LEVEL*4},
+];
+function badgeTotals(){ const T = totals(); T.best = bestStreak(1); T.pearls = pearls(T); return T; }
+function checkBadges(silent){
+  const T = badgeTotals();
+  const fresh = BADGES.filter(b => b.ok(T) && !S.seenBadges.includes(b.id));
+  if (!fresh.length) return;
+  S.seenBadges.push(...fresh.map(b => b.id)); save();
+  if (silent) return;
+  confetti(fresh[0].em);
+  const b = fresh[0];
+  openSheet(`<div class="celebrate"><span class="e">${b.em}</span>
+    <h3 style="margin-top:8px">New badge: ${esc(b.name)}!</h3>
+    <p class="muted" style="font-size:15px">${esc(b.how)} ✓</p>
+    ${fresh.length>1 ? `<p class="muted">+ ${fresh.length-1} more waiting in Shells 🐚</p>` : ''}
+    <button class="btn block" data-close>Yay! 🎉</button></div>`);
+}
+
+/* ---------- mascot (original hermit crab) ---------- */
+function mascot(mood='happy', shell){
+  shell = shell || levelInfo(pearls()).shell;
+  const eyes = mood==='sleepy'
+    ? `<path d="M52 56 q8 6 16 0" stroke="#4A3B52" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M84 54 q8 6 16 0" stroke="#4A3B52" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="60" cy="54" r="12" fill="#fff" stroke="#4A3B52" stroke-width="3"/><circle cx="92" cy="52" r="12" fill="#fff" stroke="#4A3B52" stroke-width="3"/>
+       <circle cx="${mood==='proud'?60:62}" cy="56" r="6" fill="#4A3B52"/><circle cx="${mood==='proud'?92:94}" cy="54" r="6" fill="#4A3B52"/>
+       <circle cx="64" cy="53" r="2.2" fill="#fff"/><circle cx="96" cy="51" r="2.2" fill="#fff"/>`;
+  const mouth = mood==='party' || mood==='proud'
+    ? `<path d="M66 118 q10 14 20 0 z" fill="#4A3B52"/><path d="M71 124 q5 4 10 0" fill="#FF7A8A"/>`
+    : mood==='sleepy' ? `<ellipse cx="76" cy="120" rx="4" ry="5" fill="#4A3B52"/>`
+    : `<path d="M66 117 q10 10 20 0" stroke="#4A3B52" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const extra = mood==='party'
+    ? `<path d="M64 20 L78 -14 L92 18 z" fill="#A98BEA" stroke="#4A3B52" stroke-width="3" stroke-linejoin="round" transform="rotate(-8 78 10)"/><circle cx="74" cy="-14" r="6" fill="#FFCB5C"/>`
+    : mood==='sleepy' ? `<text x="112" y="30" font-size="20" font-weight="900" fill="#A98BEA">z</text><text x="126" y="14" font-size="14" font-weight="900" fill="#A98BEA">z</text>`
+    : mood==='proud' ? `<text x="4" y="30" font-size="20">✨</text><text x="186" y="40" font-size="18">✨</text>` : '';
+  return `<svg viewBox="-6 -24 220 200" xmlns="http://www.w3.org/2000/svg" aria-label="Lil Hermit">
+  <defs><linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FF9EAD"/><stop offset=".3" stop-color="#FFD873"/><stop offset=".6" stop-color="#93E3BF"/><stop offset="1" stop-color="#C7B2F5"/></linearGradient></defs>
+  <ellipse cx="108" cy="168" rx="84" ry="8" fill="#4A3B52" opacity=".08"/>
+  <g stroke="#E8635A" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M62 146 q-16 6 -24 20"/><path d="M80 152 q-6 8 -8 16"/><path d="M98 154 q2 8 2 14"/></g>
+  <g transform="translate(134 92)">
+    <path d="M-54 40 C-70 -20 -30 -66 18 -58 C60 -50 74 -6 58 30 C46 58 -40 70 -54 40z" fill="${shell.c}" stroke="${shell.d}" stroke-width="4"/>
+    <path d="M6 6 m-6 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a20 20 0 1 1 40 0 a30 30 0 1 1 -60 0 a40 40 0 0 1 22 -36" fill="none" stroke="${shell.d}" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <ellipse cx="-22" cy="-34" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 -22 -34)"/>
+  </g>
+  <path d="M60 26 L65 80" stroke="#E8635A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M91 22 L89 80" stroke="#E8635A" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="78" cy="112" rx="42" ry="40" fill="#FF8A7A" stroke="#E8635A" stroke-width="4"/>
+  <g transform="translate(0 -30)">${eyes}</g>
+  <ellipse cx="54" cy="112" rx="8" ry="5" fill="#FF5C77" opacity=".45"/><ellipse cx="100" cy="112" rx="8" ry="5" fill="#FF5C77" opacity=".45"/>
+  ${mouth}
+  <g>
+    <path d="M38 124 q-26 0 -26 -22" stroke="#E8635A" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M2 96 a16 16 0 1 1 26 6 l-10 -6 z" fill="#FF8A7A" stroke="#E8635A" stroke-width="4" stroke-linejoin="round" transform="rotate(${mood==='party'||mood==='proud'?-40:0} 14 100)"/>
+  </g>
+  <g>${extra}</g>
+</svg>`;
+}
+function moodNow(){
+  const c = pcount(todayISO()), h = new Date().getHours();
+  if (c===3) return 'party';
+  if (c>=1) return 'proud';
+  if (h>=22 || h<5) return 'sleepy';
+  return 'happy';
+}
+function chatter(){
+  const c = pcount(todayISO()), h = new Date().getHours(), s = streak(1);
+  const ws = weekStart(todayISO()), cheats = weekMeals(ws).filter(m => m.type==='Cheat').length;
+  if (c===3) return pick(['FULL SEND! 🎉 You did all three today!','Three for three!! I\'m doing a happy dance 💃','Look at you go, superstar ⭐']);
+  if (c===2) return pick(['Two down, one to go! 💪','So close to a full send ✨','One more and we party 🥳']);
+  if (c===1) return pick(['Nice, you started! 🌱','One session in, the shell is proud 🐚','Every bit counts 💖']);
+  if (s>=2) return `${s}-day streak! Keep it alive today 🔥`;
+  if (cheats > S.profile.cheatPerWeek) return pick(['Treats happen, no stress 🫶 Tomorrow is fresh','We\'re still proud of you 💕']);
+  if (h<12) return pick(['Good morning! Stretch with me? ☀️','Rise and shine, lil hermit 🌅','Morning session? I\'ll cheer 📣']);
+  if (h<17) return pick(['Afternoon wiggle time? 🌤️','Hydrate, stretch, conquer 💧','A little movement goes a long way 🐾']);
+  if (h<22) return pick(['Evening stretch before bed? 🌙','Cozy evening session? 🕯️','Wind down with a little stretch ✨']);
+  return pick(['Sleepy time… tomorrow we go again 😴','Rest is training too 💤']);
+}
+function pick(a){ const k = new Date().getHours() + new Date().getDate(); return a[k % a.length]; }
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===TAB));
+  $('#tabs').style.display = S.started ? '' : 'none';
+  const app = $('#app');
+  if (!S.started){ app.innerHTML = viewWelcome(); return; }
+  app.innerHTML = ({home:viewHome, physio:viewPhysio, food:viewFood, photo:viewPhoto, shells:viewShells}[TAB] || viewHome)();
+}
+function topbar(title, sub){
+  return `<header class="top"><div><h1>${title}</h1><div class="sub">${sub||''}</div></div>
+    <button class="iconbtn" data-act="settings" aria-label="Settings">⚙️</button></header>`;
+}
+function greeting(){ const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; }
+
+function viewWelcome(){
+  return `<div class="welcome">
+    <div class="mascot">${mascot('party', SHELLS[2])}</div>
+    <h1>Hi, Lil Hermit! 🐚</h1>
+    <p class="muted" style="font-size:16px;margin:0 10px 22px">Your cosy little diary for physio, food & photo goals. Collect pearls, grow fancier shells, earn badges.</p>
+    <div class="card" style="text-align:left">
+      <h2>📥 Bring your old tracker</h2>
+      <p class="muted" style="margin:0 0 12px">Pick your <b>lil-hermit-tracker.xlsx</b> and everything comes along, comments too.</p>
+      <button class="btn sea block" data-act="importxlsx">Choose the Excel file</button>
+    </div>
+    <button class="btn ghost block" data-act="fresh">Start fresh ✨</button>
+    <p class="muted" style="margin-top:14px">Have a backup file? <button style="text-decoration:underline;font-weight:900" data-act="restore">Restore it</button></p>
+  </div>`;
+}
+
+function viewHome(){
+  const t = todayISO(), p = pday(t), c = pcount(t);
+  const ws = weekStart(t), wm = weekMeals(ws);
+  const cheats = wm.filter(m => m.type==='Cheat').length, healthy = wm.filter(m => m.type==='Healthy').length, snacks = wm.filter(m => m.type==='Snack').length;
+  const posts = weekPosts(ws).length;
+  const P = pearls();
+  const lim = S.profile.cheatPerWeek;
+  let tokens = '';
+  for (let i=0;i<Math.max(lim,cheats);i++) tokens += `<span class="token ${i<cheats?(i<lim?'used':'over'):''}">${i<lim?'🍪':'🍟'}</span>`;
+  const left = lim - cheats;
+  let strip = '';
+  for (let i=0;i<7;i++){
+    const d = addDays(ws,i), n = pcount(d);
+    strip += `<button class="wday ${d===t?'today':''}" data-act="day" data-d="${d}">${fmt(d,{weekday:'narrow'})}<span class="dnum">${parseISO(d).getDate()}</span>
+      <span class="dots">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span></button>`;
+  }
+  let countdown = '';
+  if (S.profile.goalDate && S.profile.goalDate >= t){
+    const left = daysBetween(t, S.profile.goalDate);
+    countdown = `<div class="chip">⏳ ${left} day${left===1?'':'s'} to goal day</div>`;
+  }
+  return `${topbar(`${greeting()}, ${esc(S.profile.name)}`, fmt(t,{weekday:'long', day:'numeric', month:'long'}))}
+  <div class="card hero">
+    <button class="mascot" data-act="poke" aria-label="Poke Lil Hermit">${mascot(moodNow())}</button>
+    <div class="bubble" id="chatter">${chatter()}</div>
+  </div>
+  <div class="chips" style="margin:-4px 0 14px">
+    <span class="chip fire">🔥 ${streak(1)} day streak</span>
+    <span class="chip star">⭐ ${streak(3)} full-send</span>
+    <button class="chip pearl" data-tab-go="shells">🫧 ${P} pearls</button>
+    ${countdown}
+  </div>
+  ${LOVE_NOTE ? `<div class="card lovenote"><div class="e">💌</div>${esc(LOVE_NOTE)}<div class="muted">${esc(LOVE_SIGN)}</div></div>` : ''}
+  <div class="card">
+    <h2>💪 Today's physio <span class="right">${c}/3</span></h2>
+    <div class="slots">${SLOTS.map(s => `<button class="slot ${p[s.k]?'on':''}" data-act="slot" data-d="${t}" data-k="${s.k}"><span class="em">${s.em}</span><span class="lbl">${s.name}</span></button>`).join('')}</div>
+    <div class="fullsend ${c===3?'yes':''}">${c===3?'⭐ FULL SEND! ⭐':`Tap a bubble when you finish a session`}</div>
+  </div>
+  <div class="card">
+    <h2>🗓️ This week</h2>
+    <div class="weekstrip">${strip}</div>
+  </div>
+  <div class="card">
+    <h2>🍪 Treat tokens <span class="right">${left>=0?`${left} left this week`:`${-left} over, it's okay 🫶`}</span></h2>
+    <div class="tokens">${tokens}</div>
+    <div class="grid3" style="margin-top:12px">
+      <div class="stat"><span class="big">🥗 ${healthy}</span><span class="muted">healthy</span></div>
+      <div class="stat"><span class="big">🍌 ${snacks}</span><span class="muted">snacks</span></div>
+      <div class="stat"><span class="big">🍟 ${cheats}</span><span class="muted">treats</span></div>
+    </div>
+    <button class="btn block" style="margin-top:12px" data-act="addmeal">＋ Log something I ate</button>
+  </div>
+  <div class="card">
+    <h2>📸 Posts this week <span class="right">${posts}/${S.profile.postsPerWeek}</span></h2>
+    <div class="cams">${Array.from({length:Math.max(S.profile.postsPerWeek,posts)},(_,i)=>`<span class="${i<posts?'':'off'}">📷</span>`).join('')}</div>
+    <div class="btnrow"><button class="btn lav small" data-act="addidea">💡 New idea</button><button class="btn ghost small" data-tab-go="photo">See my board</button></div>
+  </div>`;
+}
+
+function viewPhysio(){
+  const t = todayISO();
+  const [y,m] = calMonth.split('-').map(Number);
+  const first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate();
+  const offset = (first.getDay()+6)%7;
+  let cells = ['M','T','W','T','F','S','S'].map(d=>`<div class="hd">${d}</div>`).join('');
+  for (let i=0;i<offset;i++) cells += `<div class="d blank"></div>`;
+  let mSessions=0, mFull=0;
+  for (let i=1;i<=days;i++){
+    const d = `${y}-${pad(m)}-${pad(i)}`, n = pcount(d); mSessions += n; if (n===3) mFull++;
+    const note = S.physio[d] && S.physio[d].note;
+    cells += `<button class="d c${n} ${d===t?'today':''} ${d>t?'future':''} ${note?'note':''}" data-act="day" data-d="${d}">${i}</button>`;
+  }
+  const T = totals();
+  const mx = Math.max(1, T.slot.m, T.slot.a, T.slot.e);
+  const fav = SLOTS.slice().sort((a,b)=>T.slot[b.k]-T.slot[a.k])[0];
+  const prev = iso(new Date(y, m-2, 1)).slice(0,7), next = iso(new Date(y, m, 1)).slice(0,7);
+  return `${topbar('Physio 💪', 'Tap any day to fill it in')}
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat card" style="margin:0"><span class="big">🔥${streak(1)}</span><span class="muted">streak now</span></div>
+    <div class="stat card" style="margin:0"><span class="big">🏆${bestStreak(1)}</span><span class="muted">best streak</span></div>
+    <div class="stat card" style="margin:0"><span class="big">⭐${T.full}</span><span class="muted">full sends</span></div>
+  </div>
+  <div class="card">
+    <div class="calnav"><button class="iconbtn" data-act="cal" data-m="${prev}">‹</button>
+      <b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b>
+      <button class="iconbtn" data-act="cal" data-m="${next}">›</button></div>
+    <div class="cal">${cells}</div>
+    <div class="legend">none <i style="background:#F6ECE2"></i><i style="background:#D9F5E8"></i><i style="background:#A6E7C9"></i><i style="background:var(--mint)"></i> 3/3 ⭐</div>
+    <p class="muted" style="text-align:center;margin:10px 0 0">This month: <b style="color:var(--ink)">${mSessions}</b> sessions · <b style="color:var(--ink)">${mFull}</b> full sends</p>
+  </div>
+  <div class="card">
+    <h2>⏰ When I move <span class="right">${T.sessions} total</span></h2>
+    <div class="bars">${SLOTS.map(s=>`<div class="barrow"><span>${s.em} ${s.name}</span><div class="bar"><i style="width:${T.slot[s.k]/mx*100}%;background:${s.k==='m'?'var(--sun)':s.k==='a'?'var(--sea)':'var(--lav)'}"></i></div><b>${T.slot[s.k]}</b></div>`).join('')}</div>
+    ${T.sessions?`<p class="muted" style="margin:12px 0 0">You're a ${fav.name.toLowerCase()} mover ${fav.em}</p>`:''}
+  </div>`;
+}
+
+function weeklyChart(){
+  const W = 8;
+  let ws0 = weekStart(todayISO());
+  // if nothing was logged lately, show the most recent weeks that have food in them
+  const lastMeal = S.meals.reduce((mx,m)=>m.date>mx?m.date:mx, '');
+  if (lastMeal && weekStart(lastMeal) < addDays(ws0, -7*(W-1))) ws0 = weekStart(lastMeal);
+  const weeks = [];
+  for (let i=W-1;i>=0;i--){ const ws = addDays(ws0,-7*i); const wm = weekMeals(ws);
+    weeks.push({ws, h:wm.filter(m=>m.type==='Healthy').length, s:wm.filter(m=>m.type==='Snack').length, c:wm.filter(m=>m.type==='Cheat').length}); }
+  const mx = Math.max(4, ...weeks.map(w=>w.h+w.s+w.c));
+  const bw = 26, gap = (300 - W*bw)/(W-1), H = 120;
+  let svg = `<svg viewBox="0 0 300 ${H+22}" style="width:100%;display:block">`;
+  const limY = H - (S.profile.cheatPerWeek/mx)*H;
+  weeks.forEach((w,i)=>{
+    const x = i*(bw+gap); let y = H;
+    for (const [v,col] of [[w.h,'#6FD3A6'],[w.s,'#FFCB5C'],[w.c,'#FF7A8A']]){
+      if (!v) continue; const h = v/mx*H; y -= h;
+      svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${col}"/>`;
+    }
+    if (!(w.h+w.s+w.c)) svg += `<rect x="${x}" y="${H-4}" width="${bw}" height="4" rx="2" fill="#EADBCB"/>`;
+    svg += `<text x="${x+bw/2}" y="${H+16}" font-size="10" font-weight="800" text-anchor="middle" fill="#8C7A93">${parseISO(w.ws).getDate()}/${parseISO(w.ws).getMonth()+1}</text>`;
+  });
+  return svg + `</svg>`;
+}
+
+function favourites(){
+  const cnt = {};
+  for (const m of S.meals){ const k = m.item.trim(); if (k.length < 60 && m.type) cnt[k] = cnt[k] ? {n:cnt[k].n+1, type:m.type} : {n:1, type:m.type}; }
+  return Object.entries(cnt).filter(([,v])=>v.n>=2).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+}
+
+function viewFood(){
+  const t = todayISO(), ws = weekStart(t), wm = weekMeals(ws);
+  const cheats = wm.filter(m=>m.type==='Cheat').length, lim = S.profile.cheatPerWeek;
+  const byDay = {};
+  for (const m of S.meals) (byDay[m.date] = byDay[m.date] || []).push(m);
+  const days = Object.keys(byDay).sort().reverse();
+  const shown = days.slice(0, foodLimit);
+  let list = shown.map(d => `<div class="day"><div class="dh">${d===t?'Today':d===addDays(t,-1)?'Yesterday':fmt(d)}
+      <span style="margin-left:auto">${byDay[d].map(m=>TYPES[m.type||''].em).join('')}</span></div>
+    ${byDay[d].map(m => `<button class="meal" data-act="meal" data-id="${m.id}"><span class="ic t-${m.type||''}">${TYPES[m.type||''].em}</span>
+      <span class="tx">${esc(m.item)}${m.note?`<div class="nt">💬 ${esc(m.note)}</div>`:''}</span></button>`).join('')}</div>`).join('');
+  if (!days.length) list = `<div class="empty"><span class="e">🍽️</span>Nothing logged yet. Tap ＋ to add a meal!</div>`;
+  const T = totals(), all = T.t.Healthy+T.t.Snack+T.t.Cheat || 1;
+  return `${topbar('Food diary 🍱', `${S.meals.length} things logged`)}
+  <div class="card">
+    <h2>🍪 This week's treats <span class="right">${cheats}/${lim}</span></h2>
+    <div class="tokens">${Array.from({length:Math.max(lim,cheats)},(_,i)=>`<span class="token ${i<cheats?(i<lim?'used':'over'):''}">${i<lim?'🍪':'🍟'}</span>`).join('')}</div>
+    <p class="muted" style="margin:8px 0 0">${cheats<lim?`${lim-cheats} treat${lim-cheats===1?'':'s'} still in the jar for this week 😋`:cheats===lim?'Jar\'s empty for this week, you got this 💪':'Over this week, it\'s okay 🫶 Fresh jar on Monday!'}</p>
+  </div>
+  <div class="card">
+    <h2>📊 Last 8 weeks</h2>
+    ${weeklyChart()}
+    <div class="legend" style="gap:12px"><span><i style="background:var(--mint)"></i> healthy</span><span><i style="background:var(--sun)"></i> snack</span><span><i style="background:var(--coral)"></i> treat</span></div>
+    <p class="muted" style="text-align:center;margin:8px 0 0">All time: ${Math.round(T.t.Healthy/all*100)}% healthy 🥗</p>
+  </div>
+  ${list}
+  ${days.length>foodLimit?`<button class="btn ghost block" data-act="more">Show older days</button>`:''}
+  <button class="fab" data-act="addmeal" aria-label="Add meal">＋</button>`;
+}
+
+function viewPhoto(){
+  const ws = weekStart(todayISO()), posts = weekPosts(ws).length, goal = S.profile.postsPerWeek;
+  const ideas = S.photos.filter(p=>p.status!=='Posted').sort((a,b)=>(b.added||'').localeCompare(a.added||''));
+  const done = S.photos.filter(p=>p.status==='Posted').sort((a,b)=>(b.posted||'').localeCompare(a.posted||''));
+  const arr = photoSeg==='ideas' ? ideas : done;
+  const tints = ['#FFE3EA','#E4F6FA','#FFF0C7','#E4D9FB','#C9F2DE'];
+  const emo = ['🌸','🌊','🌅','🎞️','🌿','🏙️','☕','🦋','🌻','🎨'];
+  const cards = arr.map((p,i)=>`<button class="polaroid" style="--rot:${(i%2?1:-1)*(1+i%3*.6)}deg;position:relative" data-act="photo" data-id="${p.id}">
+      <span class="tape"></span>
+      <div class="ph" style="background:${tints[i%tints.length]}">${p.status==='Posted'?'✅':emo[(p.idea||'').length%emo.length]}</div>
+      <div class="cap">${esc(p.idea)}</div>
+      <div class="dt">${p.status==='Posted'&&p.posted?'Posted '+fmt(p.posted,{day:'numeric',month:'short'}):p.added?'Added '+fmt(p.added,{day:'numeric',month:'short'}):''}</div></button>`).join('');
+  return `${topbar('Photo board 📸', `${ideas.length} ideas · ${done.length} posted`)}
+  <div class="card">
+    <h2>🎯 This week <span class="right">${posts}/${goal}</span></h2>
+    <div class="cams">${Array.from({length:Math.max(goal,posts)},(_,i)=>`<span class="${i<posts?'':'off'}">📷</span>`).join('')}</div>
+    <p class="muted" style="margin:8px 0 0">${posts>=goal?'Goal smashed this week! 🌟':`${goal-posts} more to hit your goal`}</p>
+  </div>
+  <div class="seg"><button class="${photoSeg==='ideas'?'on':''}" data-act="seg" data-s="ideas">💡 Ideas (${ideas.length})</button><button class="${photoSeg==='done'?'on':''}" data-act="seg" data-s="done">✅ Posted (${done.length})</button></div>
+  ${arr.length?`<div class="ideas">${cards}</div>`:`<div class="empty"><span class="e">${photoSeg==='ideas'?'💡':'📷'}</span>${photoSeg==='ideas'?'No ideas waiting. Tap ＋ when inspiration strikes!':'Nothing posted yet. Your first one is going to be great!'}</div>`}
+  <button class="fab" style="background:var(--lav);box-shadow:0 5px 0 #8467CC" data-act="addidea" aria-label="Add idea">＋</button>`;
+}
+
+function viewShells(){
+  const T = badgeTotals(), L = levelInfo(T.pearls);
+  const got = BADGES.filter(b=>b.ok(T)).length;
+  return `${topbar('Shell collection 🐚', `${got}/${BADGES.length} badges`)}
+  <div class="card">
+    <div class="level"><div class="mascot">${mascot('proud', L.shell)}</div>
+      <div style="flex:1"><div class="muted">Wearing the</div><div class="big" style="font-size:22px">${L.shell.name}</div>
+      <div class="prog"><i style="width:${L.pct}%"></i></div>
+      <div class="muted" style="margin-top:6px">🫧 ${T.pearls} pearls${L.next?` · ${PEARLS_PER_LEVEL-L.into} to the ${L.next.name}`:' · max level! 👑'}</div></div></div>
+  </div>
+  <div class="card"><h2>🫧 How to earn pearls</h2>
+    <div class="muted" style="line-height:1.8">💪 1 per physio session · ⭐ +2 for a full send<br>🥗 1 per healthy meal · 🍪 +5 for a week within treats<br>💡 1 per idea · 📷 5 per post</div></div>
+  <div class="card"><h2>🏅 Badges</h2>
+    <div class="badges">${BADGES.map(b=>{const ok=b.ok(T);return `<div class="badge ${ok?'got':'locked'}"><span class="e">${b.em}</span><b>${esc(b.name)}</b><small>${esc(b.how)}</small></div>`}).join('')}</div></div>
+  <div class="card"><h2>🐚 Shell wardrobe</h2>
+    <div class="badges">${SHELLS.map((s,i)=>`<div class="badge ${i<=L.lv?'got':'locked'}" style="padding:6px"><div style="width:80px;margin:0 auto;${i<=L.lv?'':'filter:grayscale(1) opacity(.35)'}">${mascot('happy', s)}</div><b>${s.name}</b><small>${i*PEARLS_PER_LEVEL} pearls</small></div>`).join('')}</div></div>
+  <div class="card"><h2>📈 All-time</h2>
+    <div class="grid2">
+      <div class="stat"><span class="big">${T.sessions}</span><span class="muted">physio sessions</span></div>
+      <div class="stat"><span class="big">${T.t.Healthy}</span><span class="muted">healthy meals</span></div>
+      <div class="stat"><span class="big">${T.posts}</span><span class="muted">posts live</span></div>
+      <div class="stat"><span class="big">${S.profile.start?Math.max(0,daysBetween(S.profile.start,todayISO())+1):0}</span><span class="muted">days on the journey</span></div>
+    </div></div>`;
+}
+
+/* ---------- sheets ---------- */
+let sheetEl, scrimEl;
+function openSheet(html, mount){
+  closeSheet(true);
+  scrimEl = document.createElement('div'); scrimEl.className = 'scrim';
+  sheetEl = document.createElement('div'); sheetEl.className = 'sheet';
+  sheetEl.innerHTML = `<div class="grab"></div>${html}`;
+  document.body.append(scrimEl, sheetEl);
+  const s = sheetEl, c = scrimEl;
+  requestAnimationFrame(()=>{ s.classList.add('show'); c.classList.add('show'); });
+  scrimEl.onclick = () => closeSheet();
+  sheetEl.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+  if (mount) mount(sheetEl);
+}
+function closeSheet(now){
+  const s = sheetEl, c = scrimEl; sheetEl = scrimEl = null;
+  if (!s) return;
+  if (now){ s.remove(); c.remove(); return; }
+  s.classList.remove('show'); c.classList.remove('show'); s.style.pointerEvents = c.style.pointerEvents = 'none';
+  setTimeout(()=>{ s.remove(); c.remove(); }, 300);
+}
+
+function sheetDay(d){
+  const p = Object.assign({m:false,a:false,e:false,note:''}, S.physio[d]);
+  openSheet(`<h3>💪 ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}</h3>
+    <div class="slots">${SLOTS.map(s=>`<button class="slot ${p[s.k]?'on':''}" data-k="${s.k}"><span class="em">${s.em}</span><span class="lbl">${s.name}</span></button>`).join('')}</div>
+    <label class="field" style="margin-top:14px"><span>Note for this day (optional)</span><textarea id="dnote" placeholder="How did it feel?">${esc(p.note)}</textarea></label>
+    <div class="btnrow"><button class="btn mint" id="dsave">Save</button></div>`, el => {
+      el.querySelectorAll('.slot').forEach(b => b.onclick = () => { p[b.dataset.k] = !p[b.dataset.k]; b.classList.toggle('on', p[b.dataset.k]); });
+      el.querySelector('#dsave').onclick = () => {
+        const before = pcount(d);
+        p.note = el.querySelector('#dnote').value.trim();
+        setPhysio(d, p);
+        closeSheet(); afterPhysio(d, before); render(); checkBadges();
+      };
+  });
+}
+function setPhysio(d, p){
+  if (!p.m && !p.a && !p.e && !p.note) delete S.physio[d];
+  else S.physio[d] = {m:!!p.m, a:!!p.a, e:!!p.e, note:p.note||''};
+  save();
+}
+function afterPhysio(d, before){
+  const n = pcount(d);
+  if (n > before) toast(n===3 ? '⭐ FULL SEND! +2 bonus pearls' : `💪 Nice! +${n-before} pearl${n-before>1?'s':''}`);
+  if (n===3 && before<3) confetti();
+}
+
+function sheetMeal(m){
+  const isNew = !m;
+  m = Object.assign({id:uid(), date:todayISO(), item:'', type:'', note:''}, m||{});
+  const favs = favourites();
+  openSheet(`<h3>${isNew?'🍱 What did you eat?':'✏️ Edit meal'}</h3>
+    ${isNew&&favs.length?`<div class="muted" style="margin-left:4px">Quick picks</div><div class="favs">${favs.map(([k,v])=>`<button class="fav" data-item="${esc(k)}" data-type="${esc(v.type)}">${TYPES[v.type||''].em} ${esc(k)}</button>`).join('')}</div>`:''}
+    <label class="field" style="margin-top:8px"><span>Food</span><textarea id="mitem" style="min-height:56px" placeholder="e.g. Rice, chicken & veggies">${esc(m.item)}</textarea></label>
+    <div class="typepick">${['Healthy','Snack','Cheat'].map(k=>`<button class="${m.type===k?'on':''}" data-type="${k}"><span class="e">${TYPES[k].em}</span>${k==='Cheat'?'Treat':k}</button>`).join('')}</div>
+    <div class="grid2"><label class="field"><span>Day</span><input type="date" id="mdate" value="${m.date}"></label>
+    <label class="field"><span>Note</span><input id="mnote" value="${esc(m.note)}" placeholder="optional"></label></div>
+    <div class="btnrow">${isNew?'':'<button class="btn ghost" id="mdel">🗑️ Delete</button>'}<button class="btn" id="msave">${isNew?'Add it':'Save'}</button></div>`, el => {
+      let type = m.type;
+      const setType = t => { type = t; el.querySelectorAll('.typepick button').forEach(b=>b.classList.toggle('on', b.dataset.type===t)); };
+      el.querySelectorAll('.typepick button').forEach(b => b.onclick = () => setType(type===b.dataset.type?'':b.dataset.type));
+      el.querySelectorAll('.fav').forEach(b => b.onclick = () => { el.querySelector('#mitem').value = b.dataset.item; setType(b.dataset.type); });
+      el.querySelector('#msave').onclick = () => {
+        const item = el.querySelector('#mitem').value.trim();
+        if (!item){ el.querySelector('#mitem').focus(); return; }
+        Object.assign(m, {item, type, date:el.querySelector('#mdate').value || todayISO(), note:el.querySelector('#mnote').value.trim()});
+        const i = S.meals.findIndex(x=>x.id===m.id);
+        if (i<0) S.meals.push(m); else S.meals[i] = m;
+        save(); closeSheet(); render();
+        if (isNew){
+          const ws = weekStart(m.date), c = weekMeals(ws).filter(x=>x.type==='Cheat').length;
+          toast(type==='Healthy'?'🥗 Yum & healthy! +1 pearl':type==='Cheat'?(c<=S.profile.cheatPerWeek?`🍪 Enjoy it! ${S.profile.cheatPerWeek-c} treat${S.profile.cheatPerWeek-c===1?'':'s'} left`:'🍟 Enjoy it, no guilt 🫶'):'📝 Logged!');
+        }
+        checkBadges();
+      };
+      const del = el.querySelector('#mdel');
+      if (del) del.onclick = () => { if (!confirm('Delete this meal?')) return; S.meals = S.meals.filter(x=>x.id!==m.id); save(); closeSheet(); render(); };
+  });
+}
+
+function sheetPhoto(p){
+  const isNew = !p;
+  p = Object.assign({id:uid(), added:todayISO(), idea:'', status:'Idea', posted:'', note:''}, p||{});
+  openSheet(`<h3>${isNew?'💡 New content idea':'📸 Content idea'}</h3>
+    <label class="field"><span>Idea</span><textarea id="pidea" placeholder="e.g. Golden hour photo walk reel">${esc(p.idea)}</textarea></label>
+    <label class="field"><span>Note</span><input id="pnote" value="${esc(p.note)}" placeholder="optional"></label>
+    ${p.status==='Posted'
+      ? `<label class="field"><span>Posted on</span><input type="date" id="pposted" value="${p.posted||todayISO()}"></label>`
+      : ''}
+    <div class="btnrow">${isNew?'':'<button class="btn ghost" id="pdel">🗑️</button>'}
+      ${!isNew&&p.status!=='Posted'?'<button class="btn mint" id="ppost">✅ I posted it!</button>':''}
+      ${!isNew&&p.status==='Posted'?'<button class="btn ghost" id="pundo">↩︎ Back to ideas</button>':''}
+      <button class="btn lav" id="psave">${isNew?'Save idea':'Save'}</button></div>`, el => {
+      const store = () => {
+        const idea = el.querySelector('#pidea').value.trim();
+        if (!idea){ el.querySelector('#pidea').focus(); return false; }
+        p.idea = idea; p.note = el.querySelector('#pnote').value.trim();
+        const pp = el.querySelector('#pposted'); if (pp) p.posted = pp.value || todayISO();
+        const i = S.photos.findIndex(x=>x.id===p.id);
+        if (i<0) S.photos.push(p); else S.photos[i] = p;
+        return true;
+      };
+      el.querySelector('#psave').onclick = () => { if (!store()) return; save(); closeSheet(); render(); if (isNew) toast('💡 Idea saved! +1 pearl'); checkBadges(); };
+      const post = el.querySelector('#ppost');
+      if (post) post.onclick = () => { if (!store()) return; p.status='Posted'; p.posted=todayISO(); save(); closeSheet(); photoSeg='done'; render(); toast('📷 Posted! +5 pearls'); confetti('📸'); checkBadges(); };
+      const undo = el.querySelector('#pundo');
+      if (undo) undo.onclick = () => { if (!store()) return; p.status='Idea'; save(); closeSheet(); render(); };
+      const del = el.querySelector('#pdel');
+      if (del) del.onclick = () => { if (!confirm('Delete this idea?')) return; S.photos = S.photos.filter(x=>x.id!==p.id); save(); closeSheet(); render(); };
+  });
+}
+
+function sheetSettings(){
+  const pr = S.profile;
+  openSheet(`<h3>⚙️ Settings</h3>
+    <label class="field"><span>What should I call you?</span><input id="sname" value="${esc(pr.name)}"></label>
+    <div class="grid2">
+      <label class="field"><span>Treats per week</span><input type="number" min="0" max="21" id="scheat" value="${pr.cheatPerWeek}"></label>
+      <label class="field"><span>Posts per week</span><input type="number" min="0" max="21" id="sposts" value="${pr.postsPerWeek}"></label>
+      <label class="field"><span>Journey started</span><input type="date" id="sstart" value="${pr.start}"></label>
+      <label class="field"><span>Goal day (optional)</span><input type="date" id="sgoal" value="${pr.goalDate}"></label>
+    </div>
+    <button class="btn mint block" id="ssave">Save settings</button>
+    <h3 style="margin-top:22px">💾 Keep your data safe</h3>
+    <p class="muted" style="margin-top:-6px">Everything lives on this phone. Make a backup now and then!</p>
+    <div class="grid2">
+      <button class="btn sea" data-act="backup">⬇️ Backup</button>
+      <button class="btn ghost" data-act="restore">⬆️ Restore</button>
+      <button class="btn lav" data-act="exportxlsx">📗 Export Excel</button>
+      <button class="btn ghost" data-act="importxlsx">📥 Import Excel</button>
+    </div>
+    <button class="btn ghost block" style="margin-top:18px;color:#C2485A" data-act="reset">Start over (erase everything)</button>`, el => {
+      el.querySelector('#ssave').onclick = () => {
+        pr.name = el.querySelector('#sname').value.trim() || 'Lil Hermit';
+        pr.cheatPerWeek = Math.max(0, parseInt(el.querySelector('#scheat').value)||0);
+        pr.postsPerWeek = Math.max(0, parseInt(el.querySelector('#sposts').value)||0);
+        pr.start = el.querySelector('#sstart').value || pr.start;
+        pr.goalDate = el.querySelector('#sgoal').value || '';
+        save(); closeSheet(); render(); toast('✨ Saved!');
+      };
+  });
+}
+
+/* ---------- fun ---------- */
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; $('#toasts').append(t); setTimeout(()=>t.remove(), 2700); }
+function confetti(extra){
+  const set = ['🎉','✨','🐚','💖','⭐','🫧','🌸', extra||'🦀'];
+  for (let i=0;i<36;i++){
+    const c = document.createElement('div'); c.className='conf';
+    c.textContent = set[i % set.length];
+    c.style.left = Math.random()*100+'vw';
+    c.style.fontSize = (18+Math.random()*18)+'px';
+    c.style.setProperty('--spin', (Math.random()*720-360)+'deg');
+    c.style.animationDuration = (1.6+Math.random()*1.6)+'s';
+    c.style.animationDelay = (Math.random()*.4)+'s';
+    document.body.append(c); setTimeout(()=>c.remove(), 3800);
+  }
+  if (navigator.vibrate) navigator.vibrate([30,40,30]);
+}
+function pearlPop(x,y,txt){ const p = document.createElement('div'); p.className='pearlfly'; p.textContent=txt; p.style.left=(x-14)+'px'; p.style.top=(y-20)+'px'; document.body.append(p); setTimeout(()=>p.remove(),1000); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn){ TAB = tabBtn.dataset.tab; sessionStorage.setItem('lh-tab',TAB); foodLimit = 10; render(); scrollTo(0,0); return; }
+  const go = e.target.closest('[data-tab-go]');
+  if (go){ TAB = go.dataset.tabGo; sessionStorage.setItem('lh-tab',TAB); render(); scrollTo(0,0); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act==='slot'){
+    const d = a.dataset.d, k = a.dataset.k, p = Object.assign({m:false,a:false,e:false,note:''}, S.physio[d]);
+    const before = pcount(d); p[k] = !p[k]; setPhysio(d, p);
+    if (p[k]) pearlPop(e.clientX, e.clientY, '+1 🫧');
+    if (navigator.vibrate) navigator.vibrate(15);
+    afterPhysio(d, before); render(); checkBadges();
+  }
+  else if (act==='day') sheetDay(a.dataset.d);
+  else if (act==='cal'){ calMonth = a.dataset.m; render(); }
+  else if (act==='addmeal') sheetMeal();
+  else if (act==='meal') sheetMeal(S.meals.find(m=>m.id===a.dataset.id));
+  else if (act==='more'){ foodLimit += 14; render(); }
+  else if (act==='addidea') sheetPhoto();
+  else if (act==='photo') sheetPhoto(S.photos.find(p=>p.id===a.dataset.id));
+  else if (act==='seg'){ photoSeg = a.dataset.s; render(); }
+  else if (act==='settings') sheetSettings();
+  else if (act==='poke'){ const b = $('#chatter'); if (b) b.textContent = pick2(['Hehe that tickles 🦀','*happy clicking noises*','You\'re doing amazing 💖','I believe in you!! 🐚','Snack break? 👀','Boop! 🫧']); a.style.animation='none'; a.offsetHeight; a.style.animation='wiggle .5s, bob 3.2s ease-in-out .5s infinite'; }
+  else if (act==='fresh'){ S = blank(); S.started = true; save(); render(); toast('🐚 Welcome, Lil Hermit!'); }
+  else if (act==='importxlsx') pickFile('.xlsx', async f => { try { await importXlsx(await f.arrayBuffer()); } catch(err){ alert('Hmm, I could not read that file 🙈\n' + err.message); } });
+  else if (act==='restore') pickFile('.json,application/json', async f => {
+    try { const d = JSON.parse(await f.text()); if (!d || !d.physio || !d.meals) throw new Error('Not a Lil Hermit backup');
+      if (S.started && !confirm('Replace everything in the app with this backup?')) return;
+      S = Object.assign(blank(), d, {started:true}); save(); closeSheet(); render(); toast('⬆️ Backup restored!'); } catch(err){ alert('That backup could not be read: ' + err.message); } });
+  else if (act==='backup') download(`lil-hermit-backup-${todayISO()}.json`, new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  else if (act==='exportxlsx') download(`lil-hermit-tracker-${todayISO()}.xlsx`, buildXlsx());
+  else if (act==='reset'){ if (confirm('Erase everything? Make a backup first if you want to keep it!') && confirm('Really erase it all?')){ S = blank(); save(); closeSheet(); render(); } }
+});
+let pokeN = 0; function pick2(a){ return a[pokeN++ % a.length]; }
+function pickFile(accept, cb){ const fp = $('#filepick'); fp.value=''; fp.accept = accept; fp.onchange = () => fp.files[0] && cb(fp.files[0]); fp.click(); }
+function download(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+/* ---------- Excel import (reads the old tracker right on the phone) ---------- */
+async function readZip(buf){
+  const dv = new DataView(buf); let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e,true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Not an Excel (.xlsx) file');
+  const n = dv.getUint16(e+10,true); let p = dv.getUint32(e+16,true);
+  const files = {}, td = new TextDecoder();
+  for (let i=0;i<n;i++){
+    const method = dv.getUint16(p+10,true), csize = dv.getUint32(p+20,true), nl = dv.getUint16(p+28,true), xl = dv.getUint16(p+30,true), cl = dv.getUint16(p+32,true), lo = dv.getUint32(p+42,true);
+    files[td.decode(new Uint8Array(buf,p+46,nl))] = {method, csize, lo};
+    p += 46+nl+xl+cl;
+  }
+  return async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.lo + 30 + dv.getUint16(f.lo+26,true) + dv.getUint16(f.lo+28,true);
+    const data = new Uint8Array(buf, start, f.csize);
+    if (f.method === 0) return td.decode(data);
+    const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return td.decode(out);
+  };
+}
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (node, name) => Array.from(node.getElementsByTagNameNS('*', name));
+const resolvePath = (base, target) => {
+  if (target.startsWith('/')) return target.slice(1);
+  const parts = base.split('/'); parts.pop();
+  for (const seg of target.split('/')){ if (seg==='..') parts.pop(); else if (seg!=='.') parts.push(seg); }
+  return parts.join('/');
+};
+const clean = s => String(s||'').replace(/_x000D_/g,'').replace(/\s*\r?\n\s*/g,' ').replace(/\s+/g,' ').trim();
+
+async function importXlsx(buf){
+  const get = await readZip(buf);
+  const ssx = await get('xl/sharedStrings.xml');
+  const ss = ssx ? tags(xml(ssx),'si').map(si => tags(si,'t').map(t=>t.textContent).join('')) : [];
+  const wb = xml(await get('xl/workbook.xml'));
+  const wbr = xml(await get('xl/_rels/workbook.xml.rels'));
+  const relT = {}; tags(wbr,'Relationship').forEach(r => relT[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const sheets = {};
+  for (const sh of tags(wb,'sheet')){
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    const path = resolvePath('xl/workbook.xml', relT[rid]);
+    const doc = xml(await get(path));
+    const cells = {};
+    for (const c of tags(doc,'c')){
+      const t = c.getAttribute('t'), v = tags(c,'v')[0];
+      let val = null;
+      if (t==='s' && v) val = ss[+v.textContent];
+      else if (t==='inlineStr') val = tags(c,'t').map(x=>x.textContent).join('');
+      else if (v) val = t==='str'||t==='b'||t==='e' ? v.textContent : (isNaN(+v.textContent) ? v.textContent : +v.textContent);
+      cells[c.getAttribute('r')] = val;
+    }
+    // comments (threaded first, then classic notes)
+    const notes = {};
+    const relsPath = path.replace(/([^/]+)$/, '_rels/$1.rels');
+    const rx = await get(relsPath);
+    if (rx){
+      const rels = tags(xml(rx),'Relationship');
+      const threaded = rels.find(r => /threadedComment/i.test(r.getAttribute('Type')));
+      const legacy = rels.find(r => /\/comments$/i.test(r.getAttribute('Type')));
+      if (threaded){
+        const d = xml(await get(resolvePath(path, threaded.getAttribute('Target'))));
+        for (const tc of tags(d,'threadedComment')){ const ref = tc.getAttribute('ref'); const tx = clean(tags(tc,'text').map(x=>x.textContent).join(' ')); if (tx) (notes[ref] = notes[ref]||[]).push(tx); }
+      } else if (legacy){
+        const d = xml(await get(resolvePath(path, legacy.getAttribute('Target'))));
+        for (const cm of tags(d,'comment')){ let tx = tags(cm,'t').map(x=>x.textContent).join(''); if (/\[Threaded comment\]/.test(tx)) tx = tx.replace(/^[\s\S]*?Comment:\s*/,''); tx = clean(tx); if (tx) (notes[cm.getAttribute('ref')] = notes[cm.getAttribute('ref')]||[]).push(tx); }
+      }
+    }
+    sheets[sh.getAttribute('name')] = {cells, notes};
+  }
+  const find = re => Object.entries(sheets).find(([n]) => re.test(n))?.[1];
+  // notes = cell comments on the row + a "Note" column (what this app exports)
+  const rowNote = (sh, r, cols) => {
+    const noteCol = Object.keys(sh.cells).find(k => /^[A-Z]+1$/.test(k) && /^notes?$/i.test(String(sh.cells[k]).trim()));
+    const parts = cols.flatMap(c => sh.notes[c+r] || []);
+    if (noteCol){ const v = clean(sh.cells[noteCol.replace(/1$/, r)]); if (v && !parts.includes(v)) parts.push(v); }
+    return parts.join(' · ');
+  };
+  const asDate = v => typeof v === 'number' && v > 20000 && v < 80000 ? serialToISO(v) : (typeof v === 'string' && /^\d{4}-\d\d-\d\d/.test(v) ? v.slice(0,10) : '');
+  const maxRow = sh => Math.max(0, ...Object.keys(sh.cells).map(k => +k.replace(/^[A-Z]+/,'')));
+
+  const physio = {}, meals = [], photos = [];
+  let first = '';
+  const ph = find(/physio/i);
+  if (ph) for (let r=2; r<=maxRow(ph); r++){
+    const d = asDate(ph.cells['A'+r]); if (!d) continue;
+    if (!first || d < first) first = d;
+    const on = c => String(ph.cells[c+r] ?? '').trim() !== '';
+    const p = {m:on('C'), a:on('D'), e:on('E'), note:rowNote(ph, r, ['A','B','C','D','E','F','G','H'])};
+    if (p.m || p.a || p.e || p.note) physio[d] = p;
+  }
+  const ea = find(/eat|food|meal/i);
+  if (ea) for (let r=2; r<=maxRow(ea); r++){
+    const d = asDate(ea.cells['A'+r]); let item = clean(ea.cells['B'+r]);
+    const note0 = rowNote(ea, r, ['A','B','C','D']);
+    if (/^[-—–]*$/.test(item)){ if (!d || !note0) continue; item = 'Skipped a meal 😴'; }
+    if (!d) continue;
+    let type = clean(ea.cells['C'+r]); type = ['Healthy','Snack','Cheat'].find(t => t.toLowerCase() === type.toLowerCase()) || '';
+    meals.push({id:uid(), date:d, item, type, note:rowNote(ea, r, ['A','B','C','D'])});
+  }
+  const pg = find(/photo/i);
+  if (pg) for (let r=2; r<=maxRow(pg); r++){
+    const idea = clean(pg.cells['B'+r]); if (!idea) continue;
+    const status = /post/i.test(clean(pg.cells['C'+r])) ? 'Posted' : 'Idea';
+    photos.push({id:uid(), added:asDate(pg.cells['A'+r]), idea, status, posted:asDate(pg.cells['D'+r]), note:rowNote(pg, r, ['A','B','C','D'])});
+  }
+  if (!ph && !ea && !pg) throw new Error('No Physio / Eating / Photography sheets found');
+  if (S.started && (S.meals.length || Object.keys(S.physio).length) && !confirm(`Found ${Object.keys(physio).length} physio days, ${meals.length} meals and ${photos.length} photo ideas.\n\nReplace what's in the app with them?`)) return;
+  const keepProfile = S.started ? S.profile : null;
+  S = blank(); S.started = true;
+  if (keepProfile) S.profile = keepProfile; else if (first) S.profile.start = first;
+  Object.assign(S, {physio, meals, photos});
+  save(); checkBadges(true); closeSheet(); TAB='home'; render();
+  confetti('📥');
+  toast(`📥 Brought in ${Object.keys(physio).length} physio days & ${meals.length} meals!`);
+  setTimeout(()=>toast(`🏅 You already earned ${S.seenBadges.length} badges!`), 1400);
+}
+
+/* ---------- Excel export (tiny xlsx writer, no libraries) ---------- */
+const CRC = (()=>{ const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for (let i=0;i<u.length;i++) c = CRC[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipStore(files){
+  const te = new TextEncoder(), chunks = [], central = []; let off = 0;
+  for (const [name, text] of files){
+    const nb = te.encode(name), data = te.encode(text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,0,true); h.setUint16(12,0x21,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true);
+    h.setUint16(26,nb.length,true); h.setUint16(28,0,true);
+    chunks.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,0,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true);
+    c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const csize = central.reduce((s,u)=>s+u.length,0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true); end.setUint32(12,csize,true); end.setUint32(16,off,true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buildXlsx(){
+  const xe = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const col = i => String.fromCharCode(65+i);
+  const sheetXml = (rows, widths) => {
+    let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`;
+    rows.forEach((row,ri) => {
+      x += `<row r="${ri+1}">`;
+      row.forEach((v,ci) => {
+        const r = col(ci)+(ri+1);
+        if (v === '' || v == null) return;
+        if (ri===0) x += `<c r="${r}" t="inlineStr" s="2"><is><t>${xe(v)}</t></is></c>`;
+        else if (typeof v === 'object' && v.d) x += `<c r="${r}" s="1"><v>${isoToSerial(v.d)}</v></c>`;
+        else if (typeof v === 'number') x += `<c r="${r}"><v>${v}</v></c>`;
+        else x += `<c r="${r}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+      });
+      x += `</row>`;
+    });
+    return x + `</sheetData></worksheet>`;
+  };
+  const phys = [['Date','Weekday','Morning','Afternoon','Evening','Sessions','Note']];
+  for (const d of Object.keys(S.physio).sort()){ const p = S.physio[d]; phys.push([{d}, fmt(d,{weekday:'long'}), p.m?'x':'', p.a?'x':'', p.e?'x':'', pcount(d), p.note||'']); }
+  const meals = [['Date','Item','Type','Note']];
+  for (const m of S.meals.slice().sort((a,b)=>a.date.localeCompare(b.date))) meals.push([{d:m.date}, m.item, m.type, m.note||'']);
+  const pics = [['Date Added','Content Idea','Status','Date Posted','Note']];
+  for (const p of S.photos) pics.push([p.added?{d:p.added}:'', p.idea, p.status, p.posted?{d:p.posted}:'', p.note||'']);
+  const names = ['Physio Log','Eating Log','Photography'];
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n,i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="ddd d mmm yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFF7A8A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', sheetXml(phys, [17,12,10,11,10,10,50])],
+    ['xl/worksheets/sheet2.xml', sheetXml(meals, [17,60,10,40])],
+    ['xl/worksheets/sheet3.xml', sheetXml(pics, [17,50,10,17,40])],
+  ];
+  return zipStore(files);
+}
+
+/* ---------- start ---------- */
+if (S.started && !S.profile.start) S.profile.start = todayISO();
+render();
+// refresh "today" if the app stays open past midnight
+let lastDay = todayISO();
+setInterval(()=>{ if (todayISO() !== lastDay){ lastDay = todayISO(); render(); } }, 60000);
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && todayISO() !== lastDay){ lastDay = todayISO(); render(); } });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
