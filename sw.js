@@ -1,5 +1,5 @@
 // Bump VERSION whenever any app file changes, so phones pick up the update.
-const VERSION = 'lh-1';
+const VERSION = 'lh-2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
